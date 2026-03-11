@@ -1,0 +1,93 @@
+** ComfyUI startup time: 2026-03-11 12:09:34.056
+[2026-03-11 12:09:34.057] ** Platform: Linux
+[2026-03-11 12:09:34.057] ** Python version: 3.12.12 (main, Oct 10 2025, 08:52:57) [GCC 11.4.0]
+[2026-03-11 12:09:34.057] ** Python executable: /usr/bin/python3
+[2026-03-11 12:09:34.057] ** ComfyUI Path: /content/ComfyUI
+[2026-03-11 12:09:34.057] ** ComfyUI Base Folder Path: /content/ComfyUI
+[2026-03-11 12:09:34.057] ** User directory: /content/ComfyUI/user
+[2026-03-11 12:09:34.057] ** ComfyUI-Manager config path: /content/ComfyUI/user/__manager/config.ini
+[2026-03-11 12:09:34.058] ** Log path: /content/ComfyUI/user/comfyui.log
+[PRE] ComfyUI-Manager
+[2026-03-11 12:09:41.758] WARNING: You need pytorch with cu130 or higher to use optimized CUDA operations.
+[2026-03-11 12:09:41.758] Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8']}
+[2026-03-11 12:09:41.758] Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'scaled_mm_nvfp4']}
+[2026-03-11 12:09:41.758] Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'scaled_mm_nvfp4']}
+[2026-03-11 12:09:41.769] Checkpoint files will always be loaded safely.
+[2026-03-11 12:09:42.091] Total VRAM 14913 MB, total RAM 12976 MB
+[2026-03-11 12:09:42.092] pytorch version: 2.10.0+cu128
+[2026-03-11 12:09:42.092] Set vram state to: HIGH_VRAM
+[2026-03-11 12:09:42.093] Device: cuda:0 Tesla T4 : cudaMallocAsync
+[2026-03-11 12:09:42.093] Using async weight offloading with 2 streams
+[2026-03-11 12:09:42.093] Enabled pinned memory 12326.0
+[2026-03-11 12:09:42.097] working around nvidia conv3d memory bug.
+[2026-03-11 12:09:42.355] Using pytorch attention
+[2026-03-11 12:09:45.911] Python version: 3.12.12 (main, Oct 10 2025, 08:52:57) [GCC 11.4.0]
+[2026-03-11 12:09:45.912] ComfyUI version: 0.16.4
+[2026-03-11 12:09:45.913] comfy-aimdo version: 0.2.9
+[2026-03-11 12:09:45.914] comfy-kitchen version: 0.2.7
+[2026-03-11 12:09:45.915] ComfyUI frontend version: 1.39.19
+[2026-03-11 12:09:45.916] [Prompt Server] web root: /usr/local/lib/python3.12/dist-packages/comfyui_frontend_package/static
+[2026-03-11 12:09:45.917] Asset seeder disabled
+[2026-03-11 12:09:45.917] [START] ComfyUI-Manager
+[2026-03-11 12:09:46.012] [ComfyUI-Manager] network_mode: public
+[2026-03-11 12:09:50.484] Blocked by policy: /content/ComfyUI/custom_nodes/ComfyUI-Manager
+[2026-03-11 12:09:50.634] /content/ComfyUI/custom_nodes/ComfyUI_essentials/conditioning.py:234: SyntaxWarning: invalid escape sequence '\.'
+  double_blocks\.0\.(img|txt)_(mod|attn|mlp)\.(lin|qkv|proj|0|2)\.(weight|bias)=1.1
+[2026-03-11 12:09:50.646] ### Loading: ComfyUI-Impact-Pack (V8.28.2)
+[2026-03-11 12:09:51.399] [Impact Pack] Wildcard total size (0.00 MB) is within cache limit (50.00 MB). Using full cache mode.
+[2026-03-11 12:09:51.400] 
+Import times for custom nodes:
+[2026-03-11 12:09:51.401]    0.0 seconds: /content/ComfyUI/custom_nodes/websocket_image_save.py
+[2026-03-11 12:09:51.401]    0.2 seconds: /content/ComfyUI/custom_nodes/ComfyUI_essentials
+[2026-03-11 12:09:51.401]    0.8 seconds: /content/ComfyUI/custom_nodes/ComfyUI-Impact-Pack
+[2026-03-11 12:09:51.401] 
+[2026-03-11 12:09:51.403] [Impact Pack] Wildcards loading done.
+[2026-03-11 12:09:51.405] Context impl SQLiteImpl.
+[2026-03-11 12:09:51.405] Will assume non-transactional DDL.
+[2026-03-11 12:09:51.414] Context impl SQLiteImpl.
+[2026-03-11 12:09:51.414] Will assume non-transactional DDL.
+[2026-03-11 12:09:51.426] Running upgrade  -> 0001_assets, Initial assets schema
+Revision ID: 0001_assets
+Revises: None
+Create Date: 2025-12-10 00:00:00
+[2026-03-11 12:09:51.614] Running upgrade 0001_assets -> 0002_merge_to_asset_references, Merge AssetInfo and AssetCacheState into unified asset_references table.
+[2026-03-11 12:09:51.739] Database upgraded from None to 0002_merge_to_asset_references
+[2026-03-11 12:09:51.786] Starting server
+
+[2026-03-11 12:09:51.786] To see the GUI go to: http://127.0.0.1:8188
+[2026-03-11 12:10:00.731] Traceback (most recent call last):
+[2026-03-11 12:10:00.731]   File "/content/ComfyUI/main.py", line 478, in <module>
+[2026-03-11 12:10:00.731]     event_loop.run_until_complete(x)
+[2026-03-11 12:10:00.733]   File "/usr/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+[2026-03-11 12:10:00.735]     self.run_forever()
+[2026-03-11 12:10:00.738]   File "/usr/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+[2026-03-11 12:10:00.738]     self._run_once()
+[2026-03-11 12:10:00.742]   File "/usr/lib/python3.12/asyncio/base_events.py", line 1961, in _run_once
+[2026-03-11 12:10:00.743]     event_list = self._selector.select(timeout)
+[2026-03-11 12:10:00.744]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-03-11 12:10:00.750]   File "/usr/lib/python3.12/selectors.py", line 468, in select
+[2026-03-11 12:10:00.752]     fd_event_list = self._selector.poll(timeout, max_ev)
+[2026-03-11 12:10:00.753]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-03-11 12:10:00.756] KeyboardInterrupt
+[2026-03-11 12:10:00.756] 
+[2026-03-11 12:10:00.756] During handling of the above exception, another exception occurred:
+[2026-03-11 12:10:00.756] 
+[2026-03-11 12:10:00.756] Traceback (most recent call last):
+[2026-03-11 12:10:00.756]   File "/content/ComfyUI/main.py", line 480, in <module>
+[2026-03-11 12:10:00.757]     logging.info("\nStopped server")
+[2026-03-11 12:10:00.757]   File "/usr/lib/python3.12/logging/__init__.py", line 2216, in info
+[2026-03-11 12:10:00.757]     root.info(msg, *args, **kwargs)
+[2026-03-11 12:10:00.758]   File "/usr/lib/python3.12/logging/__init__.py", line 1539, in info
+[2026-03-11 12:10:00.758]     self._log(INFO, msg, args, **kwargs)
+[2026-03-11 12:10:00.758]   File "/usr/lib/python3.12/logging/__init__.py", line 1684, in _log
+[2026-03-11 12:10:00.759]     self.handle(record)
+[2026-03-11 12:10:00.759]   File "/usr/lib/python3.12/logging/__init__.py", line 1700, in handle
+[2026-03-11 12:10:00.759]     self.callHandlers(record)
+[2026-03-11 12:10:00.759]   File "/usr/lib/python3.12/logging/__init__.py", line 1762, in callHandlers
+[2026-03-11 12:10:00.760]     hdlr.handle(record)
+[2026-03-11 12:10:00.760]   File "/usr/lib/python3.12/logging/__init__.py", line 1026, in handle
+[2026-03-11 12:10:00.761]     self.acquire()
+[2026-03-11 12:10:00.761]   File "/usr/lib/python3.12/logging/__init__.py", line 973, in acquire
+[2026-03-11 12:10:00.761]     self.lock.acquire()
+[2026-03-11 12:10:00.761] KeyboardInterrupt
+[2026-03-11 12:10:00.916] Exception ignored in: 

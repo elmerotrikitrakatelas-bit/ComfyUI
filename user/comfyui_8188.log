@@ -1,0 +1,76 @@
+** ComfyUI startup time: 2026-03-11 12:18:44.356
+[2026-03-11 12:18:44.356] ** Platform: Linux
+[2026-03-11 12:18:44.357] ** Python version: 3.12.12 (main, Oct 10 2025, 08:52:57) [GCC 11.4.0]
+[2026-03-11 12:18:44.357] ** Python executable: /usr/bin/python3
+[2026-03-11 12:18:44.357] ** ComfyUI Path: /content/ComfyUI
+[2026-03-11 12:18:44.357] ** ComfyUI Base Folder Path: /content/ComfyUI
+[2026-03-11 12:18:44.357] ** User directory: /content/ComfyUI/user
+[2026-03-11 12:18:44.357] ** ComfyUI-Manager config path: /content/ComfyUI/user/__manager/config.ini
+[2026-03-11 12:18:44.357] ** Log path: /content/ComfyUI/user/comfyui.log
+[PRE] ComfyUI-Manager
+[2026-03-11 12:18:47.875] WARNING: You need pytorch with cu130 or higher to use optimized CUDA operations.
+[2026-03-11 12:18:47.875] Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'scaled_mm_nvfp4']}
+[2026-03-11 12:18:47.875] Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8']}
+[2026-03-11 12:18:47.875] Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'scaled_mm_nvfp4']}
+[2026-03-11 12:18:47.885] Checkpoint files will always be loaded safely.
+[2026-03-11 12:18:48.174] Total VRAM 14913 MB, total RAM 12976 MB
+[2026-03-11 12:18:48.174] pytorch version: 2.10.0+cu128
+[2026-03-11 12:18:48.175] Set vram state to: HIGH_VRAM
+[2026-03-11 12:18:48.175] Device: cuda:0 Tesla T4 : cudaMallocAsync
+[2026-03-11 12:18:48.175] Using async weight offloading with 2 streams
+[2026-03-11 12:18:48.176] Enabled pinned memory 12326.0
+[2026-03-11 12:18:48.181] working around nvidia conv3d memory bug.
+[2026-03-11 12:18:48.751] Using pytorch attention
+[2026-03-11 12:18:54.149] Python version: 3.12.12 (main, Oct 10 2025, 08:52:57) [GCC 11.4.0]
+[2026-03-11 12:18:54.149] ComfyUI version: 0.16.4
+[2026-03-11 12:18:54.149] comfy-aimdo version: 0.2.9
+[2026-03-11 12:18:54.150] comfy-kitchen version: 0.2.7
+[2026-03-11 12:18:54.151] ComfyUI frontend version: 1.39.19
+[2026-03-11 12:18:54.152] [Prompt Server] web root: /usr/local/lib/python3.12/dist-packages/comfyui_frontend_package/static
+[2026-03-11 12:18:54.154] Asset seeder disabled
+[2026-03-11 12:18:54.154] [START] ComfyUI-Manager
+[2026-03-11 12:18:54.253] [ComfyUI-Manager] network_mode: public
+[2026-03-11 12:18:57.817] Blocked by policy: /content/ComfyUI/custom_nodes/ComfyUI-Manager
+[2026-03-11 12:18:57.847] ### Loading: ComfyUI-Impact-Pack (V8.28.2)
+[2026-03-11 12:18:58.118] [Impact Pack] Wildcard total size (0.00 MB) is within cache limit (50.00 MB). Using full cache mode.
+[2026-03-11 12:18:58.119] [Impact Pack] Wildcards loading done.
+[2026-03-11 12:18:58.120] 
+Import times for custom nodes:
+[2026-03-11 12:18:58.120]    0.0 seconds: /content/ComfyUI/custom_nodes/websocket_image_save.py
+[2026-03-11 12:18:58.120]    0.0 seconds: /content/ComfyUI/custom_nodes/ComfyUI_essentials
+[2026-03-11 12:18:58.120]    0.3 seconds: /content/ComfyUI/custom_nodes/ComfyUI-Impact-Pack
+[2026-03-11 12:18:58.120] 
+[2026-03-11 12:18:58.123] Context impl SQLiteImpl.
+[2026-03-11 12:18:58.123] Will assume non-transactional DDL.
+[2026-03-11 12:18:58.182] Starting server
+
+[2026-03-11 12:18:58.182] To see the GUI go to: http://127.0.0.1:8188
+[2026-03-11 12:20:13.883] FETCH ComfyRegistry Data [DONE]
+[2026-03-11 12:20:14.081] [ComfyUI-Manager] default cache updated: https://api.comfy.org/nodes
+[2026-03-11 12:20:14.098] FETCH DATA from: /content/ComfyUI/user/__manager/cache/1514988643_custom-node-list.json [DONE]
+[2026-03-11 12:20:14.139] [ComfyUI-Manager] All startup tasks have been completed.
+[2026-03-11 12:20:38.170] [ComfyUI-Manager] The ComfyRegistry cache update is still in progress, so an outdated cache is being used.
+[2026-03-11 12:20:38.305] FETCH DATA from: /usr/local/lib/python3.12/dist-packages/comfyui_manager/custom-node-list.json [DONE]
+[2026-03-11 12:20:55.797] [DEPRECATION WARNING] Detected import of deprecated legacy API: /scripts/ui.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+[2026-03-11 12:20:55.832] [DEPRECATION WARNING] Detected import of deprecated legacy API: /extensions/core/clipspace.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+[2026-03-11 12:32:12.732] got prompt
+[2026-03-11 12:32:14.730] model weight dtype torch.float16, manual cast: None
+[2026-03-11 12:32:14.825] model_type EPS
+[2026-03-11 12:32:33.162] Using pytorch attention in VAE
+[2026-03-11 12:32:33.165] Using pytorch attention in VAE
+[2026-03-11 12:32:34.052] VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[2026-03-11 12:32:41.019] Requested to load SDXLClipModel
+[2026-03-11 12:32:41.070] loaded completely;  1560.80 MB loaded, full load: True
+[2026-03-11 12:32:41.076] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cuda:0, dtype: torch.float16
+[2026-03-11 12:32:41.076] loaded diffusion model directly to GPU
+[2026-03-11 12:32:41.076] Requested to load SDXL
+[2026-03-11 12:32:41.212] loaded completely;  4897.05 MB loaded, full load: True
+[2026-03-11 12:32:41.415] Requested to load SDXLClipModel
+[2026-03-11 12:32:42.356] Warning: TAESD previews enabled, but could not find models/vae_approx/taesdxl_decoder
+[2026-03-11 12:33:03.248] 100% 20/20 [00:20<00:00,  1.03s/it]100% 20/20 [00:20<00:00,  1.03s/it]
+[2026-03-11 12:33:03.802] Requested to load AutoencoderKL
+[2026-03-11 12:33:05.303] Unloaded partially: 1242.71 MB freed, 318.10 MB remains loaded, 62.55 MB buffer reserved, lowvram patches: 0
+[2026-03-11 12:33:05.430] loaded completely;  319.11 MB loaded, full load: True
+[2026-03-11 12:33:08.496] Prompt executed in 55.76 seconds
+[2026-03-11 12:35:21.781] 
+Stopped server
