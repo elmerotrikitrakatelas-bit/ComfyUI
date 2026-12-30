@@ -343,6 +343,10 @@ def main() -> int:
 
     if not any(a in comfy_args for a in ("--lowvram", "--highvram", "--normalvram", "--novram")):
         comfy_args.append("--lowvram")
+    if not any(a in comfy_args for a in ("--cache-none", "--cache-classic", "--cache-lru", "--cache-ram")):
+        comfy_args.append("--cache-none")
+    if "--disable-pinned-memory" not in comfy_args:
+        comfy_args.append("--disable-pinned-memory")
 
     port = _get_port(comfy_args)
     tunnel_proc = start_cloudflare_tunnel(port) if use_share else None
