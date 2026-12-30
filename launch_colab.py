@@ -34,11 +34,13 @@ CUSTOM_NODES_DIR = BASE_DIR / "custom_nodes"
 REQUIRED_MODELS = [
     {
         "name": "Wan 2.2 Remix v3.0 I2V High (Q3_K_M)",
+        "civitai_url": "https://civitai.red/api/download/models/2780280?fileId=2666526",
         "url": "https://huggingface.co/BigDannyPt/Wan-2.2-Remix-GGUF/resolve/main/I2V/v3.0/High/wan22RemixT2VI2V_i2vHighV30-Q3_K_M.gguf",
         "dest": MODELS_DIR / "unet" / "wan22RemixT2VI2V_i2vHighV30-Q3_K_M.gguf",
     },
     {
         "name": "Wan 2.2 Remix v3.0 I2V Low (Q3_K_M)",
+        "civitai_url": "https://civitai.red/api/download/models/2780181?fileId=2666411",
         "url": "https://huggingface.co/BigDannyPt/Wan-2.2-Remix-GGUF/resolve/main/I2V/v3.0/Low/wan22RemixT2VI2V_i2vLowV30-Q3_K_M.gguf",
         "dest": MODELS_DIR / "unet" / "wan22RemixT2VI2V_i2vLowV30-Q3_K_M.gguf",
     },
@@ -239,9 +241,19 @@ def download_all_models() -> None:
     print("  Step 2/2: Checking & Downloading Required Models", flush=True)
     print("=" * 68, flush=True)
 
+    civitai_token = os.environ.get("CIVITAI_TOKEN", "").strip()
+    if civitai_token:
+        print("[MODEL] CIVITAI_TOKEN detected -> using Civitai for Wan 2.2 High/Low.", flush=True)
+    else:
+        print("[MODEL] CIVITAI_TOKEN not set -> using Hugging Face fallback for Wan 2.2 High/Low.", flush=True)
+
     for idx, item in enumerate(REQUIRED_MODELS, start=1):
         label = f"[{idx}/{len(REQUIRED_MODELS)}] {item['name']}"
-        download_file_with_progress(item["url"], item["dest"], label)
+        url = item["url"]
+        if civitai_token and item.get("civitai_url"):
+            sep = "&" if "?" in item["civitai_url"] else "?"
+            url = f"{item['civitai_url']}{sep}token={civitai_token}"
+        download_file_with_progress(url, item["dest"], label)
 
     print("\n[MODEL] All required models are ready.", flush=True)
 
