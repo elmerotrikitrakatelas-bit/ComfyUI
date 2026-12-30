@@ -929,7 +929,7 @@
           "type": "PowerLoraLoaderHeaderWidget"
         },
         {
-          "on": true,
+          "on": false,
           "lora": "wan2.2_i2v_A14b_high_noise_lora_rank64_lightx2v_4step_1022.safetensors",
           "strength": 1,
           "strengthTwo": null
@@ -999,7 +999,7 @@
           "type": "PowerLoraLoaderHeaderWidget"
         },
         {
-          "on": true,
+          "on": false,
           "lora": "wan2.2_i2v_A14b_low_noise_lora_rank64_lightx2v_4step_1022.safetensors",
           "strength": 1,
           "strengthTwo": null
