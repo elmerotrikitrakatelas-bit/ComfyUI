@@ -102,15 +102,24 @@ def ensure_protobuf_version() -> None:
         ver_str = getattr(pb, "__version__", "0.0.0")
         parts = tuple(int(p) for p in ver_str.split(".")[:3] if p.isdigit())
         if parts >= (7, 36, 1):
+            print(f"[SETUP] protobuf version OK: {ver_str}", flush=True)
             return
         print(f"[SETUP] Upgrading protobuf ({ver_str} -> >=7.36.1) for sentencepiece/GGUF...", flush=True)
-    except Exception:
-        print("[SETUP] Installing protobuf>=7.36.1 for sentencepiece/GGUF...", flush=True)
+    except Exception as e:
+        print(f"[SETUP] Installing protobuf>=7.36.1 for sentencepiece/GGUF ({e})...", flush=True)
 
-    subprocess.run(
-        [sys.executable, "-m", "pip", "install", "-q", "--upgrade", "protobuf>=7.36.1"],
+    result = subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--upgrade", "--force-reinstall", "--no-deps", "protobuf>=7.36.1"],
         check=False,
     )
+    if result.returncode != 0:
+        print(f"[WARN] pip exited with code {result.returncode} while upgrading protobuf.", flush=True)
+    check = subprocess.run(
+        [sys.executable, "-c", "import google.protobuf; print('[SETUP] protobuf now:', google.protobuf.__version__)"],
+        check=False,
+    )
+    if check.returncode != 0:
+        print("[WARN] Could not verify protobuf version after install.", flush=True)
 
 
 def install_all_dependencies(force: bool = False) -> None:
