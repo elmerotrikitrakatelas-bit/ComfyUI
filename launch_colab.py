@@ -95,7 +95,26 @@ def run_pip_install(req_file: Path, label: str) -> None:
         print(f"[WARN] pip exited with code {result.returncode} for {label}. Continuing...", flush=True)
 
 
+def ensure_protobuf_version() -> None:
+    """Fix sentencepiece / protobuf mismatch on Colab (requires runtime >= 7.36.1)."""
+    try:
+        import google.protobuf as pb
+        ver_str = getattr(pb, "__version__", "0.0.0")
+        parts = tuple(int(p) for p in ver_str.split(".")[:3] if p.isdigit())
+        if parts >= (7, 36, 1):
+            return
+        print(f"[SETUP] Upgrading protobuf ({ver_str} -> >=7.36.1) for sentencepiece/GGUF...", flush=True)
+    except Exception:
+        print("[SETUP] Installing protobuf>=7.36.1 for sentencepiece/GGUF...", flush=True)
+
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q", "--upgrade", "protobuf>=7.36.1"],
+        check=False,
+    )
+
+
 def install_all_dependencies(force: bool = False) -> None:
+    ensure_protobuf_version()
     marker = BASE_DIR / ".colab_deps_installed"
     if marker.exists() and not force:
         print("[SETUP] Dependencies already installed (delete .colab_deps_installed to reinstall).", flush=True)
