@@ -16,8 +16,11 @@ Usage:
 from __future__ import annotations
 
 import os
+import re
+import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -215,11 +218,93 @@ def download_all_models() -> None:
     print("\n[MODEL] All required models are ready.", flush=True)
 
 
+def _get_port(comfy_args: list[str]) -> int:
+    for i, arg in enumerate(comfy_args):
+        if arg == "--port" and i + 1 < len(comfy_args):
+            try:
+                return int(comfy_args[i + 1])
+            except ValueError:
+                pass
+        elif arg.startswith("--port="):
+            try:
+                return int(arg.split("=", 1)[1])
+            except ValueError:
+                pass
+    return 8188
+
+
+def _ensure_cloudflared() -> str | None:
+    existing = shutil.which("cloudflared")
+    if existing:
+        return existing
+
+    if sys.platform != "linux":
+        print("[SHARE] Auto cloudflared tunnel is only supported on Linux/Colab.", flush=True)
+        return None
+
+    deb_path = BASE_DIR / "cloudflared-linux-amd64.deb"
+    if deb_path.exists():
+        print(f"[SHARE] Installing {deb_path.name}...", flush=True)
+        subprocess.run(["dpkg", "-i", str(deb_path)], check=False)
+        existing = shutil.which("cloudflared")
+        if existing:
+            return existing
+
+    bin_path = Path("/usr/local/bin/cloudflared")
+    url = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"
+    print("[SHARE] Downloading cloudflared binary...", flush=True)
+    try:
+        download_file_with_progress(url, bin_path, "cloudflared-linux-amd64")
+        bin_path.chmod(0o755)
+        return str(bin_path)
+    except Exception as e:
+        print(f"[WARN] Could not install cloudflared: {e}", flush=True)
+        return None
+
+
+def start_cloudflare_tunnel(port: int) -> subprocess.Popen | None:
+    cf = _ensure_cloudflared()
+    if not cf:
+        return None
+
+    print(f"[SHARE] Starting public Cloudflare tunnel for http://127.0.0.1:{port} ...", flush=True)
+    proc = subprocess.Popen(
+        [cf, "tunnel", "--url", f"http://127.0.0.1:{port}"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+    )
+
+    url_pattern = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
+
+    def _watch_tunnel() -> None:
+        printed = False
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            if not printed:
+                m = url_pattern.search(line)
+                if m:
+                    printed = True
+                    public_url = m.group(0)
+                    print("\n" + "=" * 68, flush=True)
+                    print(f"  PUBLIC URL (share): {public_url}", flush=True)
+                    print("=" * 68 + "\n", flush=True)
+
+    threading.Thread(target=_watch_tunnel, daemon=True).start()
+    return proc
+
+
 def main() -> int:
     raw_args = sys.argv[1:]
     setup_only = "--setup-only" in raw_args
     force_deps = "--force-deps" in raw_args
-    comfy_args = [a for a in raw_args if a not in ("--setup-only", "--force-deps")]
+    no_share = "--no-share" in raw_args
+    explicit_share = "--share" in raw_args
+    comfy_args = [a for a in raw_args if a not in ("--setup-only", "--force-deps", "--share", "--no-share")]
+
+    in_colab = "COLAB_RELEASE_TAG" in os.environ or (sys.platform == "linux" and Path("/content").exists())
+    use_share = (explicit_share or in_colab) and not no_share
 
     install_all_dependencies(force=force_deps)
     download_all_models()
@@ -231,12 +316,23 @@ def main() -> int:
     if not any(a in comfy_args for a in ("--lowvram", "--highvram", "--normalvram", "--novram")):
         comfy_args.append("--lowvram")
 
+    port = _get_port(comfy_args)
+    tunnel_proc = start_cloudflare_tunnel(port) if use_share else None
+
     print("\n" + "=" * 68, flush=True)
     print(f"  Launching ComfyUI: main.py {' '.join(comfy_args)}", flush=True)
     print("=" * 68 + "\n", flush=True)
 
     main_py = BASE_DIR / "main.py"
-    return subprocess.call([sys.executable, str(main_py), *comfy_args], cwd=str(BASE_DIR))
+    try:
+        return subprocess.call([sys.executable, str(main_py), *comfy_args], cwd=str(BASE_DIR))
+    finally:
+        if tunnel_proc and tunnel_proc.poll() is None:
+            tunnel_proc.terminate()
+            try:
+                tunnel_proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                tunnel_proc.kill()
 
 
 if __name__ == "__main__":
