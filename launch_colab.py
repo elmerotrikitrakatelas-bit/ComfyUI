@@ -15,6 +15,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -97,39 +98,21 @@ def run_pip_install(req_file: Path, label: str) -> None:
         print(f"[WARN] pip exited with code {result.returncode} for {label}. Continuing...", flush=True)
 
 
-def ensure_protobuf_version() -> None:
-    """Fix sentencepiece / protobuf mismatch on Colab (requires runtime >= 7.36.1)."""
-    try:
-        import google.protobuf as pb
-        ver_str = getattr(pb, "__version__", "0.0.0")
-        parts = tuple(int(p) for p in ver_str.split(".")[:3] if p.isdigit())
-        if parts >= (7, 36, 1):
-            print(f"[SETUP] protobuf version OK: {ver_str}", flush=True)
-            return
-        print(f"[SETUP] Upgrading protobuf ({ver_str} -> >=7.36.1) for sentencepiece/GGUF...", flush=True)
-    except Exception as e:
-        print(f"[SETUP] Installing protobuf>=7.36.1 for sentencepiece/GGUF ({e})...", flush=True)
-
-    result = subprocess.run(
-        [sys.executable, "-m", "pip", "install", "--upgrade", "--force-reinstall", "--no-deps", "protobuf>=7.36.1"],
-        check=False,
-    )
-    if result.returncode != 0:
-        print(f"[WARN] pip exited with code {result.returncode} while upgrading protobuf.", flush=True)
-    check = subprocess.run(
-        [sys.executable, "-c", "import google.protobuf; print('[SETUP] protobuf now:', google.protobuf.__version__)"],
-        check=False,
-    )
-    if check.returncode != 0:
-        print("[WARN] Could not verify protobuf version after install.", flush=True)
+def _requirements_fingerprint() -> str:
+    main_req = BASE_DIR / "requirements.txt"
+    if not main_req.exists():
+        return "none"
+    return hashlib.sha256(main_req.read_bytes()).hexdigest()[:16]
 
 
 def install_all_dependencies(force: bool = False) -> None:
-    ensure_protobuf_version()
     marker = BASE_DIR / ".colab_deps_installed"
+    fp = _requirements_fingerprint()
     if marker.exists() and not force:
-        print("[SETUP] Dependencies already installed (delete .colab_deps_installed to reinstall).", flush=True)
-        return
+        if marker.read_text(encoding="utf-8").strip() == fp:
+            print("[SETUP] Dependencies already installed (delete .colab_deps_installed to reinstall).", flush=True)
+            return
+        print("[SETUP] requirements.txt changed -> reinstalling dependencies...", flush=True)
 
     print("=" * 68, flush=True)
     print("  Step 1/2: Installing ComfyUI & Custom Node Dependencies", flush=True)
@@ -155,7 +138,7 @@ def install_all_dependencies(force: bool = False) -> None:
         else:
             print(f"[SETUP] No requirements file for {name}, skipping.", flush=True)
 
-    marker.write_text("ok\n", encoding="utf-8")
+    marker.write_text(f"{fp}\n", encoding="utf-8")
     print("\n[SETUP] All dependencies processed.", flush=True)
 
 
@@ -236,12 +219,28 @@ def download_file_with_progress(url: str, dest: Path, label: str) -> None:
         raise
 
 
+def _get_secret(name: str) -> str:
+    """Read a secret from environment variables or Google Colab Secrets (when run via %run)."""
+    val = os.environ.get(name, "").strip()
+    if val:
+        return val
+    try:
+        from google.colab import userdata
+        secret = userdata.get(name)
+        if secret:
+            print(f"[SECRET] Loaded {name} from Google Colab Secrets.", flush=True)
+            return secret.strip()
+    except Exception:
+        pass
+    return ""
+
+
 def download_all_models() -> None:
     print("\n" + "=" * 68, flush=True)
     print("  Step 2/2: Checking & Downloading Required Models", flush=True)
     print("=" * 68, flush=True)
 
-    civitai_token = os.environ.get("CIVITAI_TOKEN", "").strip()
+    civitai_token = _get_secret("CIVITAI_TOKEN")
     if civitai_token:
         print("[MODEL] CIVITAI_TOKEN detected -> using Civitai for Wan 2.2 High/Low.", flush=True)
     else:
@@ -335,16 +334,52 @@ def start_cloudflare_tunnel(port: int) -> subprocess.Popen | None:
     return proc
 
 
+def start_ngrok_tunnel(port: int) -> bool:
+    """Start an ngrok tunnel using NGROK_AUTHTOKEN env var (or existing ngrok.yml)."""
+    try:
+        from pyngrok import ngrok, exception as ngrok_exc
+    except ImportError:
+        print("[SHARE] pyngrok not installed. Run without .colab_deps_installed or with --force-deps.", flush=True)
+        return False
+
+    token = _get_secret("NGROK_AUTHTOKEN")
+    if token:
+        try:
+            ngrok.set_auth_token(token)
+        except ngrok_exc.PyngrokNgrokError as e:
+            if "already set" not in str(e).lower():
+                print(f"[SHARE] Warning setting ngrok token: {e}", flush=True)
+    else:
+        print("[SHARE] NGROK_AUTHTOKEN not found; trying existing ngrok.yml config...", flush=True)
+
+    try:
+        ngrok.kill()
+        public_url = ngrok.connect(port).public_url
+    except Exception as e:
+        print(f"[SHARE] Could not start ngrok tunnel: {e}", flush=True)
+        print("[SHARE] Pass NGROK_AUTHTOKEN from Colab Secrets or use --share-cf for Cloudflare.", flush=True)
+        return False
+
+    print("\n" + "=" * 68, flush=True)
+    print(f"  PUBLIC URL (ngrok): {public_url}", flush=True)
+    print("=" * 68 + "\n", flush=True)
+    return True
+
+
 def main() -> int:
     raw_args = sys.argv[1:]
     setup_only = "--setup-only" in raw_args
     force_deps = "--force-deps" in raw_args
     no_share = "--no-share" in raw_args
     explicit_share = "--share" in raw_args
-    comfy_args = [a for a in raw_args if a not in ("--setup-only", "--force-deps", "--share", "--no-share")]
+    share_cf = "--share-cf" in raw_args
+    comfy_args = [
+        a for a in raw_args
+        if a not in ("--setup-only", "--force-deps", "--share", "--share-cf", "--no-share")
+    ]
 
-    in_colab = "COLAB_RELEASE_TAG" in os.environ or (sys.platform == "linux" and Path("/content").exists())
-    use_share = (explicit_share or in_colab) and not no_share
+    use_ngrok = explicit_share and not no_share and not share_cf
+    use_cf = share_cf and not no_share
 
     install_all_dependencies(force=force_deps)
     download_all_models()
@@ -361,7 +396,8 @@ def main() -> int:
         comfy_args.append("--disable-pinned-memory")
 
     port = _get_port(comfy_args)
-    tunnel_proc = start_cloudflare_tunnel(port) if use_share else None
+    ngrok_started = start_ngrok_tunnel(port) if use_ngrok else False
+    tunnel_proc = start_cloudflare_tunnel(port) if use_cf else None
 
     print("\n" + "=" * 68, flush=True)
     print(f"  Launching ComfyUI: main.py {' '.join(comfy_args)}", flush=True)
@@ -371,6 +407,12 @@ def main() -> int:
     try:
         return subprocess.call([sys.executable, str(main_py), *comfy_args], cwd=str(BASE_DIR))
     finally:
+        if ngrok_started:
+            try:
+                from pyngrok import ngrok
+                ngrok.kill()
+            except Exception:
+                pass
         if tunnel_proc and tunnel_proc.poll() is None:
             tunnel_proc.terminate()
             try:
